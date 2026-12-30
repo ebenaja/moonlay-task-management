@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{user_email}}",
+      "password": "{{user_password}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Login returns HTTP 200', function () { pm.response.to.have.status(200); });
+      const data = pm.response.json();
+      pm.test('Response contains a bearer access token', function () { pm.expect(data).to.have.property('access_token'); pm.expect(data.token_type).to.eql('bearer'); });
+      if (data.access_token) { pm.environment.set('access_token', data.access_token); }
+      pm.test('Token expiry is returned', function () { pm.expect(data.expires_in).to.be.a('number'); });
+    language: text/javascript
+order: 1000

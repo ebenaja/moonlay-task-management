@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/tasks/{{task_id}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Postman Task Management Test - Updated",
+      "description": "Task updated through the Postman collection.",
+      "status": "in_progress",
+      "deadline": "2027-01-02",
+      "assignee_id": {{assignee_id}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Update task returns HTTP 200', function () { pm.response.to.have.status(200); });
+      const data = pm.response.json();
+      pm.test('Task title and status were updated', function () { pm.expect(data.title).to.eql('Postman Task Management Test - Updated'); pm.expect(data.status).to.eql('in_progress'); });
+    language: text/javascript
+order: 4000

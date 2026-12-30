@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/tasks/{{task_id}}"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Get task by ID returns HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('Returned task ID matches saved task_id', function () { pm.expect(String(pm.response.json().id)).to.eql(pm.environment.get('task_id')); });
+    language: text/javascript
+order: 3000

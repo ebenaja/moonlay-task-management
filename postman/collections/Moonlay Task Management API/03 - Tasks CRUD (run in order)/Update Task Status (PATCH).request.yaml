@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/tasks/{{task_id}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "done"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Update task status returns HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('Task status is done', function () { pm.expect(pm.response.json().status).to.eql('done'); });
+    language: text/javascript
+order: 5000

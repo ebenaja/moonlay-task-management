@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: a53984fc-d662-4a5e-848f-ee308884b43d
+
+cloudResources:
+  collections:
+    ../postman/collections/Moonlay Task Management API: 9bda4483-f7f4-48ff-b520-1af43cc6b5f5
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

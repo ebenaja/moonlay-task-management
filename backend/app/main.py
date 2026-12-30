@@ -3,6 +3,7 @@ from fastapi import FastAPI
 
 from app.api.auth import router as auth_router
 from app.api.users import router as users_router
+from app.api.tasks import router as tasks_router
 
 
 app = FastAPI(
@@ -15,6 +16,12 @@ app = FastAPI(
 # Register Authentication Router
 app.include_router(
     auth_router,
+    prefix="/api/v1",
+)
+
+# Register Tasks Router
+app.include_router(
+    tasks_router,
     prefix="/api/v1",
 )
 

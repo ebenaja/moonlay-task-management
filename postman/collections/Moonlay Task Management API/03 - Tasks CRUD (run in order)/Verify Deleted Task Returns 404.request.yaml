@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/tasks/{{task_id}}"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Deleted task lookup returns HTTP 404', function () { pm.response.to.have.status(404); });
+      pm.test('Response explains task was not found', function () { pm.expect(pm.response.json().detail).to.eql('Task not found'); });
+    language: text/javascript
+order: 7000
