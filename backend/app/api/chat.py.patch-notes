@@ -1,0 +1,12 @@
+In app/api/chat.py, inside create_chat_response(), immediately before calling
+ generate_chat_response(), set the trusted owner context from the JWT:
+
+    db.info["task_owner_id"] = current_user.id
+
+The call itself can remain:
+
+    answer = generate_chat_response(db=db, message=payload.message)
+
+This is required because Direct Query and Gemini Function Calling both use the
+same SQLAlchemy Session. The task query service fails closed if the trusted
+owner context is missing.

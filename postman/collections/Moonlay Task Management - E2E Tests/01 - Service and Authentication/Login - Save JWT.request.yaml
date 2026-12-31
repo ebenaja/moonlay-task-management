@@ -1,0 +1,23 @@
+$kind: http-request
+description: Uses credentials from the Postman environment. The test script stores the returned JWT in the collection variable token.
+url: "{{apiBaseUrl}}/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{email}}",
+      "password": "{{password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Login returns 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('Response contains access_token', function () { pm.expect(body).to.have.property('access_token'); pm.expect(body.access_token).to.be.a('string').and.not.empty; });
+      if (body.access_token) { pm.collectionVariables.set('token', body.access_token); }
+    language: text/javascript
+order: 2000

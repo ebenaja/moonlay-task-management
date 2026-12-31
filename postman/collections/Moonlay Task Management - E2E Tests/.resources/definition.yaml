@@ -1,0 +1,11 @@
+$kind: collection
+description: End-to-end API validation for authentication, users, task CRUD, status transitions, and authorization. Configure the companion environment before running.
+variables:
+  apiBaseUrl: http://127.0.0.1:8001/api/v1
+  rootUrl: http://127.0.0.1:8001
+  token: ""
+  assigneeId: ""
+  taskId: ""
+  taskTitle: ""
+  updatedTaskTitle: ""
+  taskDeadline: ""

@@ -1,0 +1,16 @@
+$kind: http-request
+url: "{{apiBaseUrl}}/tasks/"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Task list endpoint returns 200', function () { pm.response.to.have.status(200); });
+      const payload = pm.response.json(); pm.test('Task list response is JSON', function () { pm.expect(payload !== null && (Array.isArray(payload) || typeof payload === 'object')).to.eql(true); });
+    language: text/javascript
+order: 5000

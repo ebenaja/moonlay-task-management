@@ -1,7 +1,12 @@
 
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+)
 
 from app.models.task import TaskStatus
 
@@ -13,6 +18,17 @@ class TaskCreate(BaseModel):
     deadline: date
     assignee_id: int = Field(gt=0)
 
+    @field_validator("title", mode="before")
+    @classmethod
+    def validate_title(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+
+        if not value:
+            raise ValueError("Task title cannot be empty.")
+
+        return value
+
 
 class TaskUpdate(BaseModel):
     title: str = Field(min_length=1, max_length=150)
@@ -20,6 +36,17 @@ class TaskUpdate(BaseModel):
     status: TaskStatus
     deadline: date
     assignee_id: int = Field(gt=0)
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def validate_title(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+
+        if not value:
+            raise ValueError("Task title cannot be empty.")
+
+        return value
 
 
 class TaskStatusUpdate(BaseModel):

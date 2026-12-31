@@ -5,3 +5,4 @@ pydantic-settings
 PyJWT[crypto]
 pwdlib[argon2]
 python-dotenv
+google-genai

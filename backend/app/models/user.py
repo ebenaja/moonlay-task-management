@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -48,7 +47,10 @@ class User(Base):
         nullable=False,
     )
 
-    tasks: Mapped[list[Task]] = relationship(
+    # Explicit foreign_keys avoids ambiguity because Task now references
+    # users through both owner_id and assignee_id.
+    tasks: Mapped[list["Task"]] = relationship(
         "Task",
         back_populates="assignee",
+        foreign_keys="Task.assignee_id",
     )

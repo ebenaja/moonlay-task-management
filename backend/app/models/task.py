@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import enum
@@ -34,6 +33,15 @@ class Task(Base):
         autoincrement=True,
     )
 
+    # The account that created/owns this task. This is assigned by the API
+    # from the authenticated JWT, never accepted from the request body.
+    owner_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+
     title: Mapped[str] = mapped_column(
         String(150),
         nullable=False,
@@ -62,6 +70,8 @@ class Task(Base):
         nullable=False,
     )
 
+    # Assignee is intentionally separate from owner. The owner controls
+    # visibility and mutations; assignee identifies the responsible user.
     assignee_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("users.id"),
@@ -84,4 +94,5 @@ class Task(Base):
     assignee: Mapped["User"] = relationship(
         "User",
         back_populates="tasks",
+        foreign_keys=[assignee_id],
     )

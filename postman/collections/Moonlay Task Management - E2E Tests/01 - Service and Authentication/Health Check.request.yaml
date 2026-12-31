@@ -1,0 +1,13 @@
+$kind: http-request
+description: Verifies that the FastAPI service is responding.
+url: "{{rootUrl}}/health"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Health endpoint returns 200', function () { pm.response.to.have.status(200); });
+      pm.test('Health response is JSON or text', function () { pm.expect(pm.response.headers.get('Content-Type') || '').to.match(/json|text/i); });
+    language: text/javascript
+order: 1000

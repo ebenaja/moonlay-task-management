@@ -1,0 +1,34 @@
+$kind: http-request
+url: "{{apiBaseUrl}}/tasks/{{taskId}}"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Created task can be read', function () {
+          pm.response.to.have.status(200);
+      });
+
+      const payload = pm.response.json();
+      const task = payload.data?.task || payload.data || payload;
+
+      const expectedTitle =
+          pm.collectionVariables.get('updatedTaskTitle') ||
+          pm.collectionVariables.get('taskTitle');
+
+      pm.test('Read task id matches created id', function () {
+          pm.expect(String(task.id)).to.eql(
+              String(pm.collectionVariables.get('taskId'))
+          );
+      });
+
+      pm.test('Read task title matches latest saved title', function () {
+          pm.expect(task.title).to.eql(expectedTitle);
+      });
+    language: text/javascript
+order: 2000
