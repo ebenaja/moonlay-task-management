@@ -601,16 +601,18 @@ For the documented requirements, system architecture, database design, and API t
 
 ---
 
-## Submission Checklist
+## Repository Contents
 
-Before submitting the repository, verify that the following files are present and current:
+The repository includes the following documentation and supporting files:
 
-- [ ] `README.md` — installation, configuration, running instructions, architecture, database, API, and AI Assistant explanation.
-- [ ] `postman/Moonlay-Task-Management-API.postman_collection.json` — exported Postman Collection.
-- [ ] `postman/environments/Moonlay Task Management - Clean Local Environment.environment.yaml` — clean environment template with blank credential/token values.
-- [ ] `docs/Moonlay-Task-Management-ERD.png`, `.svg`, and `.dbml` — ERD files.
-- [ ] `docs/01-requirements.md`, `docs/02-system-architecture.md`, `docs/03-database-design.md`, and `docs/04-api-testing.md` — supporting project documentation.
-- [ ] `docs/ai.chatbot/README-AI-Chatbot-Moonlay.md` — detailed AI Assistant documentation.
-- [ ] `docs/evidence/` — selected screenshots with credentials and tokens hidden.
-- [ ] `.gitignore` excludes `.env`, `.env.local`, `.venv`, `node_modules`, build outputs, and sensitive files.
-- [ ] No real password, JWT, database password, or Gemini API key is committed.
+- `README.md` — Project overview, installation, configuration, and running instructions.
+- `postman/Moonlay-Task-Management-API.postman_collection.json` — Exported Postman Collection.
+- `postman/environments/` — Postman environment configuration.
+- `docs/Moonlay-Task-Management-ERD.png` — Database Entity Relationship Diagram.
+- `docs/Moonlay-Task-Management-ERD.svg` — ERD in SVG format.
+- `docs/Moonlay-Task-Management-ERD.dbml` — ERD source file.
+- `docs/01-requirements.md` through `docs/04-api-testing.md` — Supporting project documentation.
+- `docs/ai.chatbot/README-AI-Chatbot-Moonlay.md` — AI Assistant documentation.
+- `docs/evidence/` — Selected implementation and testing screenshots.
+
+Sensitive credentials, API keys, and environment files are excluded from the repository.
