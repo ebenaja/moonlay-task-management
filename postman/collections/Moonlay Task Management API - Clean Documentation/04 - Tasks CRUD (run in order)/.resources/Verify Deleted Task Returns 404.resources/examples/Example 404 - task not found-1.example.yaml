@@ -1,0 +1,23 @@
+$kind: http-example
+name: Example 404 - task not found
+request:
+  url: "{{base_url}}/api/v1/tasks/{{task_id}}"
+  method: GET
+  headers:
+    Accept: application/json
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    date: Fri, 01 Jan 2027 06:17:45 GMT
+    server: uvicorn
+    content-length: "27"
+    content-type: application/json
+    vary: Origin
+  body:
+    type: json
+    content: |-
+      {
+        "detail": "Task not found"
+      }
+order: 2000

@@ -1,0 +1,23 @@
+$kind: http-example
+name: Example 404 Not Found - illustrative
+request:
+  url: "{{base_url}}/api/v1/chat/conversations/{{conversation_id}}/messages"
+  method: GET
+  headers:
+    Accept: application/json
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    date: Fri, 01 Jan 2027 06:21:54 GMT
+    server: uvicorn
+    content-length: "36"
+    content-type: application/json
+    vary: Origin
+  body:
+    type: json
+    content: |-
+      {
+        "detail": "Conversation not found."
+      }
+order: 2000

@@ -1,0 +1,24 @@
+$kind: http-example
+request:
+  url: "{{base_url}}/api/v1/auth/me"
+  method: GET
+  headers:
+    Accept: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    date: Fri, 01 Jan 2027 05:14:26 GMT
+    server: uvicorn
+    content-length: "73"
+    content-type: application/json
+    vary: Origin
+  body:
+    type: json
+    content: |-
+      {
+        "id": 1,
+        "full_name": "Eben Manurung",
+        "email": "ebenmanurung1106@gmail.com"
+      }
+order: 2000

@@ -1,0 +1,64 @@
+$kind: http-request
+description: >-
+  ## Empty Title Validation
+
+
+  Validates request-body validation when the task title is empty.
+
+
+  ### Request
+
+  - **Method:** `POST`
+
+  - **Endpoint:** `/api/v1/tasks/`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Request Body
+
+  ```json
+
+  {
+    "title": "",
+    "description": "Empty title validation test.",
+    "status": "todo",
+    "deadline": "2027-01-10",
+    "assignee_id": "{{assignee_id}}"
+  }
+
+  ```
+
+
+  ### Successful Response
+
+  - **Status:** `422 Unprocessable Entity`
+
+  The request is rejected as expected.
+
+
+  ### Notes
+
+  This is a negative/validation test and is expected to return an HTTP error
+  status.
+url: "{{base_url}}/api/v1/tasks/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "",
+      "description": "Empty title validation test.",
+      "status": "todo",
+      "deadline": "2027-01-01",
+      "assignee_id": {{assignee_id}}
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Empty title returns HTTP 422', function () {
+      pm.response.to.have.status(422); });
+    language: text/javascript
+examples: .resources/Empty Title Validation.resources/examples
+order: 2000

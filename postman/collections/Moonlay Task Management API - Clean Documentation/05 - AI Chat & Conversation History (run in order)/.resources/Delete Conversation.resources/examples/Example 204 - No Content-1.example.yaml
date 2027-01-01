@@ -1,0 +1,18 @@
+$kind: http-example
+name: Example 204 - No Content
+request:
+  url: "{{base_url}}/api/v1/chat/conversations/{{conversation_id}}"
+  method: DELETE
+  headers:
+    Accept: application/json
+response:
+  statusCode: 204
+  statusText: No Content
+  headers:
+    date: Fri, 01 Jan 2027 06:21:13 GMT
+    server: uvicorn
+    vary: Origin
+  body:
+    type: text
+    content: ""
+order: 2000

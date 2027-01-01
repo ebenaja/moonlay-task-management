@@ -1,0 +1,41 @@
+$kind: http-request
+description: >-
+  ## Get Users Without Token
+
+
+  Verifies that the users endpoint rejects requests without a bearer token.
+
+
+  ### Request
+
+  - **Method:** `GET`
+
+  - **Endpoint:** `/api/v1/users/`
+
+  - **Authentication:** No Auth
+
+
+  ### Successful Response
+
+  - **Status:** `401 Unauthorized`
+
+  The request is rejected as expected.
+
+
+  ### Notes
+
+  This is a negative/validation test and is expected to return an HTTP error
+  status.
+url: "{{base_url}}/api/v1/users/"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('Users request without token returns HTTP 401', function () {
+      pm.response.to.have.status(401); });
+    language: text/javascript
+examples: .resources/Get Users Without Token.resources/examples
+order: 5000

@@ -1,0 +1,39 @@
+$kind: http-request
+description: >-
+  ## Verify Deleted Conversation Returns 404
+
+
+  Confirms that a deleted conversation can no longer be accessed.
+
+
+  ### Request
+
+  - **Method:** `GET`
+
+  - **Endpoint:** `/api/v1/chat/conversations/{conversation_id}/messages`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Successful Response
+
+  - **Status:** `404 Not Found`
+
+  Returns `{"detail": "Conversation not found."}` for a deleted or inaccessible
+  conversation.
+url: "{{base_url}}/api/v1/chat/conversations/{{conversation_id}}/messages"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Deleted or inaccessible conversation returns HTTP 404', function
+      () { pm.response.to.have.status(404); });
+
+      pm.test('Response indicates conversation not found', function () {
+      pm.expect(pm.response.json().detail).to.eql('Conversation not found.');
+      });
+    language: text/javascript
+examples: .resources/Verify Deleted Conversation Returns 404.resources/examples
+order: 6000

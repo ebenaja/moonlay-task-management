@@ -1,0 +1,55 @@
+$kind: http-request
+description: >-
+  ## Update Task Status (PATCH)
+
+
+  Changes only the status of a task owned by the authenticated user.
+
+
+  ### Request
+
+  - **Method:** `PATCH`
+
+  - **Endpoint:** `/api/v1/tasks/{task_id}/status`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Request Body
+
+  ```json
+
+  {
+    "status": "done"
+  }
+
+  ```
+
+
+  ### Successful Response
+
+  - **Status:** `200 OK`
+
+  Returns the task with its updated status. Allowed values are `todo`,
+  `in_progress`, and `done`.
+url: "{{base_url}}/api/v1/tasks/{{task_id}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "done"
+    }
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Update task status returns HTTP 200', function () {
+      pm.response.to.have.status(200); });
+
+      pm.test('Task status is done', function () {
+      pm.expect(pm.response.json().status).to.eql('done'); });
+    language: text/javascript
+examples: .resources/Update Task Status (PATCH).resources/examples
+order: 5000

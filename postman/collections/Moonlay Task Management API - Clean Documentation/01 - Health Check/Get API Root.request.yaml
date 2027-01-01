@@ -1,0 +1,27 @@
+$kind: http-request
+description: |-
+  ## Get API Root
+
+  Returns the API name and current running status.
+
+  ### Request
+  - **Method:** `GET`
+  - **Endpoint:** `/`
+  - **Authentication:** No Auth
+
+  ### Successful Response
+  - **Status:** `200 OK`
+  Returns the API name and `running` status.
+url: "{{base_url}}/"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('API root returns HTTP 200', function () {
+      pm.response.to.have.status(200); });
+    language: text/javascript
+examples: .resources/Get API Root.resources/examples
+order: 1000

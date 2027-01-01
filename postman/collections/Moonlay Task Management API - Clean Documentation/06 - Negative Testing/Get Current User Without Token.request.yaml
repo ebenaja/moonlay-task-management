@@ -1,0 +1,42 @@
+$kind: http-request
+description: >-
+  ## Get Current User Without Token
+
+
+  Verifies that the protected current-user endpoint rejects requests without a
+  bearer token.
+
+
+  ### Request
+
+  - **Method:** `GET`
+
+  - **Endpoint:** `/api/v1/auth/me`
+
+  - **Authentication:** No Auth
+
+
+  ### Successful Response
+
+  - **Status:** `401 Unauthorized`
+
+  The request is rejected as expected.
+
+
+  ### Notes
+
+  This is a negative/validation test and is expected to return an HTTP error
+  status.
+url: "{{base_url}}/api/v1/auth/me"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('Request without token returns HTTP 401', function () {
+      pm.response.to.have.status(401); });
+    language: text/javascript
+examples: .resources/Get Current User Without Token.resources/examples
+order: 4000

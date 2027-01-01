@@ -1,0 +1,69 @@
+$kind: http-request
+description: >-
+  ## Invalid Assignee
+
+
+  Validates that a task cannot be created with an assignee ID that does not
+  exist.
+
+
+  ### Request
+
+  - **Method:** `POST`
+
+  - **Endpoint:** `/api/v1/tasks/`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Request Body
+
+  ```json
+
+  {
+    "title": "Invalid Assignee Test",
+    "description": "Assignee ID intentionally does not exist.",
+    "status": "todo",
+    "deadline": "2027-01-10",
+    "assignee_id": 999999
+  }
+
+  ```
+
+
+  ### Successful Response
+
+  - **Status:** `404 Not Found`
+
+  The request is rejected as expected.
+
+
+  ### Notes
+
+  This is a negative/validation test and is expected to return an HTTP error
+  status.
+url: "{{base_url}}/api/v1/tasks/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Invalid Assignee Test",
+      "description": "Assignee ID intentionally does not exist.",
+      "status": "todo",
+      "deadline": "2027-01-01",
+      "assignee_id": 999999
+    }
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Invalid assignee returns HTTP 404', function () {
+      pm.response.to.have.status(404); });
+
+      pm.test('Response identifies missing assignee', function () {
+      pm.expect(pm.response.json().detail).to.eql('Assignee not found'); });
+    language: text/javascript
+examples: .resources/Invalid Assignee.resources/examples
+order: 1000

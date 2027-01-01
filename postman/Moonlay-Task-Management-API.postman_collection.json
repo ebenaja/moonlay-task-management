@@ -1,0 +1,1815 @@
+﻿{
+  "name": "Moonlay Task Management API - Clean Documentation",
+  "description": "Clean-start Postman collection for the Moonlay Task Management API. Includes health checks, authentication, users, task CRUD, AI chat and conversation history, and negative validation tests. Import the matching environment template. Saved response examples are clearly labelled illustrative until replaced with actual responses from the local API.",
+  "$kind": "collection",
+  "variables": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8001",
+      "disabled": false,
+      "secret": false
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "disabled": false,
+      "secret": false
+    },
+    {
+      "key": "task_id",
+      "value": "",
+      "disabled": false,
+      "secret": false
+    },
+    {
+      "key": "assignee_id",
+      "value": "1",
+      "disabled": false,
+      "secret": false
+    },
+    {
+      "key": "conversation_id",
+      "value": "",
+      "disabled": false,
+      "secret": false
+    },
+    {
+      "key": "auth_secret_0gy4",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0v67",
+      "secret": true
+    }
+  ],
+  "auth": [
+    {
+      "id": "36e9aed3-18b6-4902-918d-b91ba09fffdf",
+      "name": "bearer auth",
+      "credentials": [
+        {
+          "key": "token",
+          "value": "{{access_token}}"
+        }
+      ],
+      "type": "bearer"
+    }
+  ],
+  "items": [
+    {
+      "name": "01 - Health Check",
+      "description": "Public endpoints for checking API availability.",
+      "$kind": "collection",
+      "items": [
+        {
+          "name": "Get API Root",
+          "description": "## Get API Root\n\nReturns the API name and current running status.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/`\n- **Authentication:** No Auth\n\n### Successful Response\n- **Status:** `200 OK`\nReturns the API name and `running` status.",
+          "url": "{{base_url}}/",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - OK",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 200,
+                "statusText": "OK",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"message\": \"Moonlay Task Management API\",\n  \"status\": \"running\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('API root returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Get Health Status",
+          "description": "## Get Health Status\n\nChecks whether the Moonlay Task Management API health endpoint is responding.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/health`\n- **Authentication:** No Auth\n\n### Successful Response\n- **Status:** `200 OK`\nReturns `status: ok` and the API service identifier.",
+          "url": "{{base_url}}/health",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - OK",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/health",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 200,
+                "statusText": "OK",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"status\": \"ok\",\n  \"service\": \"moonlay-task-management-api\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Health check returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "language": "text/javascript"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Authentication",
+      "description": "Login and current-user profile endpoints.",
+      "$kind": "collection",
+      "items": [
+        {
+          "name": "Login - Save JWT Token",
+          "description": "## Login\n\nAuthenticates a registered user using an email address and password, then returns a bearer access token.\n\n### Request\n- **Method:** `POST`\n- **Endpoint:** `/api/v1/auth/login`\n- **Authentication:** Not required\n\n### Request Body\n```json\n{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}\n```\n\n### Successful Response\n- **Status:** `200 OK`\nReturns `access_token`, `token_type`, and `expires_in`. The saved example redacts the token.\n\n### Notes\nRun this request first. Its test script stores the returned access token in the selected Postman environment for later protected requests.",
+          "url": "{{base_url}}/api/v1/auth/login",
+          "method": "POST",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": {
+            "type": "json",
+            "content": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}"
+          },
+          "auth": {
+            "type": "noauth"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - token redacted",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/auth/login",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}"
+                }
+              },
+              "response": {
+                "statusCode": 200,
+                "statusText": "OK",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 05:14:18 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "222"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"access_token\": \"REDACTED\",\n  \"token_type\": \"bearer\",\n  \"expires_in\": 3600\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Login returns HTTP 200', function () { pm.response.to.have.status(200); });\nconst data = pm.response.json();\npm.test('Response contains a bearer access token', function () { pm.expect(data).to.have.property('access_token'); pm.expect(data.token_type).to.eql('bearer'); });\nif (data.access_token) { pm.environment.set('access_token', data.access_token); }\npm.test('Token expiry is returned', function () { pm.expect(data.expires_in).to.be.a('number'); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Get Current User",
+          "description": "## Get Current User\n\nReturns the profile of the user authenticated by the bearer token.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/auth/me`\n- **Authentication:** Bearer JWT required\n\n### Successful Response\n- **Status:** `200 OK`\nReturns the authenticated user public profile: `id`, `full_name`, and `email`.",
+          "url": "{{base_url}}/api/v1/auth/me",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - current user",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 200,
+                "statusText": "OK",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 05:14:26 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "73"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"id\": 1,\n  \"full_name\": \"Eben Manurung\",\n  \"email\": \"ebenmanurung1106@gmail.com\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Get current user returns HTTP 200', function () { pm.response.to.have.status(200); });\nconst data = pm.response.json();\npm.test('User response contains public fields only', function () { pm.expect(data).to.have.property('id'); pm.expect(data).to.have.property('full_name'); pm.expect(data).to.have.property('email'); pm.expect(data).not.to.have.property('password_hash'); });",
+              "language": "text/javascript"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Users",
+      "description": "User directory used to choose task assignees.",
+      "$kind": "collection",
+      "items": [
+        {
+          "name": "Get Users - Assignee Options",
+          "description": "## Get Users\n\nReturns registered users that can be selected as task assignees.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/users/`\n- **Authentication:** Bearer JWT required\n\n### Successful Response\n- **Status:** `200 OK`\nReturns an array of user objects. Password hashes are not included.",
+          "url": "{{base_url}}/api/v1/users/",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - users",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/users/",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 200,
+                "statusText": "OK",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 05:15:28 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "150"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "[\n  {\n    \"id\": 2,\n    \"full_name\": \"Account B Test\",\n    \"email\": \"account.b.test@example.com\"\n  },\n  {\n    \"id\": 1,\n    \"full_name\": \"Eben Manurung\",\n    \"email\": \"ebenmanurung1106@gmail.com\"\n  }\n]"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Get users returns HTTP 200', function () { pm.response.to.have.status(200); });\nconst data = pm.response.json();\npm.test('Users response is an array', function () { pm.expect(data).to.be.an('array'); });\npm.test('User objects do not expose password hashes', function () { data.forEach(function (user) { pm.expect(user).not.to.have.property('password_hash'); }); });",
+              "language": "text/javascript"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Tasks CRUD (run in order)",
+      "description": "Authenticated task operations. Run Create before ID-based read/update/delete requests.",
+      "$kind": "collection",
+      "items": [
+        {
+          "name": "Create Task",
+          "description": "## Create Task\n\nCreates a task owned by the authenticated user. The owner is derived from the JWT; the request body only selects the assignee.\n\n### Request\n- **Method:** `POST`\n- **Endpoint:** `/api/v1/tasks/`\n- **Authentication:** Bearer JWT required\n\n### Request Body\n```json\n{\n  \"title\": \"Postman Task Management Test\",\n  \"description\": \"Task created through the Postman collection.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-10\",\n  \"assignee_id\": 1\n}\n```\n\n### Successful Response\n- **Status:** `201 Created`\nReturns the newly created task, including its generated `id`, task fields, `assignee_id`, and timestamps.\n\n### Notes\nThe test script stores the returned task ID in the `task_id` environment variable for subsequent CRUD requests. Do not send `owner_id` in the request body.",
+          "url": "{{base_url}}/api/v1/tasks/",
+          "method": "POST",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": {
+            "type": "json",
+            "content": "{\n  \"title\": \"Postman Task Management Test\",\n  \"description\": \"Task created through the Postman collection.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-01\",\n  \"assignee_id\": {{assignee_id}}\n}"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 201 - created task",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/tasks/",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"title\": \"Postman Task Management Test\",\n  \"description\": \"Task created through the Postman collection.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-01\",\n  \"assignee_id\": {{assignee_id}}\n}"
+                }
+              },
+              "response": {
+                "statusCode": 201,
+                "statusText": "Created",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:12:16 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "261"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"id\": 15,\n  \"title\": \"Postman Task Management Test\",\n  \"description\": \"Task created through the Postman collection.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-01\",\n  \"assignee_id\": 1,\n  \"created_at\": \"2027-01-01T13:12:17.058013+07:00\",\n  \"updated_at\": \"2027-01-01T13:12:17.058013+07:00\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Create task returns HTTP 201', function () { pm.response.to.have.status(201); });\nconst data = pm.response.json();\npm.test('Created task has an ID', function () { pm.expect(data.id).to.be.a('number'); });\nif (data.id !== undefined) { pm.environment.set('task_id', String(data.id)); }\npm.test('Created task values match request', function () { pm.expect(data.title).to.eql('Postman Task Management Test'); pm.expect(data.status).to.eql('todo'); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Get All Tasks",
+          "description": "## Get All Tasks\n\nReturns tasks owned by the currently authenticated user. Tasks assigned to another user are still visible only to their owner.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/tasks/`\n- **Authentication:** Bearer JWT required\n\n### Successful Response\n- **Status:** `200 OK`\nReturns an array of tasks belonging to the authenticated owner.",
+          "url": "{{base_url}}/api/v1/tasks/",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - task list",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/tasks/",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 200,
+                "statusText": "OK",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:13:52 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "519"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "[\n  {\n    \"id\": 15,\n    \"title\": \"Postman Task Management Test\",\n    \"description\": \"Task created through the Postman collection.\",\n    \"status\": \"todo\",\n    \"deadline\": \"2027-01-01\",\n    \"assignee_id\": 1,\n    \"created_at\": \"2027-01-01T13:12:17.058013+07:00\",\n    \"updated_at\": \"2027-01-01T13:12:17.058013+07:00\"\n  },\n  {\n    \"id\": 7,\n    \"title\": \"Design error Handling V3 Testing\",\n    \"description\": \"Deskripsi error Handling V3 Testing\",\n    \"status\": \"done\",\n    \"deadline\": \"2026-12-31\",\n    \"assignee_id\": 1,\n    \"created_at\": \"2026-12-31T11:57:10.094881+07:00\",\n    \"updated_at\": \"2026-12-31T16:32:59.508997+07:00\"\n  }\n]"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Get all tasks returns HTTP 200', function () { pm.response.to.have.status(200); });\npm.test('Tasks response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Get Task by ID",
+          "description": "## Get Task by ID\n\nReturns one task by its ID if the authenticated user owns that task.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/tasks/{task_id}`\n- **Authentication:** Bearer JWT required\n\n### Successful Response\n- **Status:** `200 OK`\nReturns the matching task.\n\n### Notes\nThe `task_id` path variable is populated automatically by the Create Task request.",
+          "url": "{{base_url}}/api/v1/tasks/{{task_id}}",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - by id",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/tasks/{{task_id}}",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 401,
+                "statusText": "Unauthorized",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:14:19 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "www-authenticate",
+                    "value": "Bearer"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "52"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"detail\": \"Invalid or missing authentication token\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Get task by ID returns HTTP 200', function () { pm.response.to.have.status(200); });\npm.test('Returned task ID matches saved task_id', function () { pm.expect(String(pm.response.json().id)).to.eql(pm.environment.get('task_id')); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Update Task (PUT)",
+          "description": "## Update Task (PUT)\n\nUpdates the task details for a task owned by the authenticated user.\n\n### Request\n- **Method:** `PUT`\n- **Endpoint:** `/api/v1/tasks/{task_id}`\n- **Authentication:** Bearer JWT required\n\n### Request Body\n```json\n{\n  \"title\": \"Postman Task Management Test - Updated\",\n  \"description\": \"Task updated through the Postman collection.\",\n  \"status\": \"in_progress\",\n  \"deadline\": \"2027-01-12\",\n  \"assignee_id\": 1\n}\n```\n\n### Successful Response\n- **Status:** `200 OK`\nReturns the updated task details.\n\n### Notes\nThe owner remains the authenticated user. Changing `assignee_id` does not transfer ownership.",
+          "url": "{{base_url}}/api/v1/tasks/{{task_id}}",
+          "method": "PUT",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": {
+            "type": "json",
+            "content": "{\n  \"title\": \"Postman Task Management Test - Updated\",\n  \"description\": \"Task updated through the Postman collection.\",\n  \"status\": \"in_progress\",\n  \"deadline\": \"2027-01-02\",\n  \"assignee_id\": {{assignee_id}}\n}"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - updated task",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/tasks/{{task_id}}",
+                "method": "PUT",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"title\": \"Postman Task Management Test - Updated\",\n  \"description\": \"Task updated through the Postman collection.\",\n  \"status\": \"in_progress\",\n  \"deadline\": \"2027-01-02\",\n  \"assignee_id\": {{assignee_id}}\n}"
+                }
+              },
+              "response": {
+                "statusCode": 200,
+                "statusText": "OK",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:16:20 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "278"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"id\": 15,\n  \"title\": \"Postman Task Management Test - Updated\",\n  \"description\": \"Task updated through the Postman collection.\",\n  \"status\": \"in_progress\",\n  \"deadline\": \"2027-01-02\",\n  \"assignee_id\": 1,\n  \"created_at\": \"2027-01-01T13:12:17.058013+07:00\",\n  \"updated_at\": \"2027-01-01T13:16:21.877685+07:00\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Update task returns HTTP 200', function () { pm.response.to.have.status(200); });\nconst data = pm.response.json();\npm.test('Task title and status were updated', function () { pm.expect(data.title).to.eql('Postman Task Management Test - Updated'); pm.expect(data.status).to.eql('in_progress'); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Update Task Status (PATCH)",
+          "description": "## Update Task Status (PATCH)\n\nChanges only the status of a task owned by the authenticated user.\n\n### Request\n- **Method:** `PATCH`\n- **Endpoint:** `/api/v1/tasks/{task_id}/status`\n- **Authentication:** Bearer JWT required\n\n### Request Body\n```json\n{\n  \"status\": \"done\"\n}\n```\n\n### Successful Response\n- **Status:** `200 OK`\nReturns the task with its updated status. Allowed values are `todo`, `in_progress`, and `done`.",
+          "url": "{{base_url}}/api/v1/tasks/{{task_id}}/status",
+          "method": "PATCH",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": {
+            "type": "json",
+            "content": "{\n  \"status\": \"done\"\n}"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - completed task",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/tasks/{{task_id}}/status",
+                "method": "PATCH",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"status\": \"done\"\n}"
+                }
+              },
+              "response": {
+                "statusCode": 200,
+                "statusText": "OK",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:16:52 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "271"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"id\": 15,\n  \"title\": \"Postman Task Management Test - Updated\",\n  \"description\": \"Task updated through the Postman collection.\",\n  \"status\": \"done\",\n  \"deadline\": \"2027-01-02\",\n  \"assignee_id\": 1,\n  \"created_at\": \"2027-01-01T13:12:17.058013+07:00\",\n  \"updated_at\": \"2027-01-01T13:16:53.119958+07:00\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Update task status returns HTTP 200', function () { pm.response.to.have.status(200); });\npm.test('Task status is done', function () { pm.expect(pm.response.json().status).to.eql('done'); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Delete Task",
+          "description": "## Delete Task\n\nPermanently deletes a task owned by the authenticated user.\n\n### Request\n- **Method:** `DELETE`\n- **Endpoint:** `/api/v1/tasks/{task_id}`\n- **Authentication:** Bearer JWT required\n\n### Successful Response\n- **Status:** `204 No Content`\nThe task is deleted successfully. The response body is empty.\n\n### Notes\nRun this request after the read and update operations. It deletes the test task created by this collection.",
+          "url": "{{base_url}}/api/v1/tasks/{{task_id}}",
+          "method": "DELETE",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "*/*"
+            }
+          ],
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 204 - no content",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/tasks/{{task_id}}",
+                "method": "DELETE",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "*/*"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 204,
+                "statusText": "No Content",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:17:20 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "text",
+                  "content": ""
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Delete task returns HTTP 204', function () { pm.response.to.have.status(204); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Verify Deleted Task Returns 404",
+          "description": "## Verify Deleted Task Returns 404\n\nConfirms that the task cannot be retrieved after deletion.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/tasks/{task_id}`\n- **Authentication:** Bearer JWT required\n\n### Successful Response\n- **Status:** `404 Not Found`\nReturns `{\"detail\": \"Task not found\"}` after the task has been deleted.",
+          "url": "{{base_url}}/api/v1/tasks/{{task_id}}",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 404 - task not found",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/tasks/{{task_id}}",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 404,
+                "statusText": "Not Found",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:17:45 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "27"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"detail\": \"Task not found\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Deleted task lookup returns HTTP 404', function () { pm.response.to.have.status(404); });\npm.test('Response explains task was not found', function () { pm.expect(pm.response.json().detail).to.eql('Task not found'); });",
+              "language": "text/javascript"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - AI Chat & Conversation History (run in order)",
+      "description": "Authenticated AI chat and conversation persistence endpoints. Run Create Conversation before Send Chat Message.",
+      "$kind": "collection",
+      "items": [
+        {
+          "name": "Get Conversations",
+          "description": "## Get Conversations\n\nLists conversation history belonging only to the authenticated user.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/chat/conversations`\n- **Authentication:** Bearer JWT required\n\n### Successful Response\n- **Status:** `200 OK`\nReturns an array of conversations owned by the current user.",
+          "url": "{{base_url}}/api/v1/chat/conversations",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - OK",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/chat/conversations",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 200,
+                "statusText": "OK",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:19:08 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "619"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "[\n  {\n    \"id\": 6,\n    \"title\": \"Percakapan baru\",\n    \"created_at\": \"2026-12-31T23:45:07.166152+07:00\",\n    \"updated_at\": \"2026-12-31T23:45:07.166152+07:00\"\n  },\n  {\n    \"id\": 4,\n    \"title\": \"Tampilkan semua task saya yang belum selesai.\",\n    \"created_at\": \"2026-12-31T22:19:11.666300+07:00\",\n    \"updated_at\": \"2026-12-31T22:22:37.458671+07:00\"\n  },\n  {\n    \"id\": 2,\n    \"title\": \"Ini adalah pengujian penyimpanan riwayat Account A. Apakah pesan ini tersimpan?\",\n    \"created_at\": \"2026-12-31T16:33:18.174705+07:00\",\n    \"updated_at\": \"2026-12-31T16:41:20.484159+07:00\"\n  },\n  {\n    \"id\": 1,\n    \"title\": \"Percakapan baru\",\n    \"created_at\": \"2026-12-31T16:33:15.617663+07:00\",\n    \"updated_at\": \"2026-12-31T16:33:15.617663+07:00\"\n  }\n]"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('List conversations returns HTTP 200', function () { pm.response.to.have.status(200); });\npm.test('Conversation response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Create Conversation",
+          "description": "## Create Conversation\n\nCreates an empty conversation for the authenticated user. No request body is required.\n\n### Request\n- **Method:** `POST`\n- **Endpoint:** `/api/v1/chat/conversations`\n- **Authentication:** Bearer JWT required\n\n### Successful Response\n- **Status:** `201 Created`\nReturns the new conversation ID, owner user ID, title, and timestamps.\n\n### Notes\nThe test script stores the generated ID in the `conversation_id` environment variable.",
+          "url": "{{base_url}}/api/v1/chat/conversations",
+          "method": "POST",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 201 - Created",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/chat/conversations",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 201,
+                "statusText": "Created",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:19:36 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "130"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"id\": 7,\n  \"title\": \"Percakapan baru\",\n  \"created_at\": \"2027-01-01T13:19:37.186319+07:00\",\n  \"updated_at\": \"2027-01-01T13:19:37.186319+07:00\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Create conversation returns HTTP 201', function () { pm.response.to.have.status(201); });\nconst data = pm.response.json();\npm.test('Created conversation has an ID', function () { pm.expect(data.id).to.be.a('number'); });\nif (data.id !== undefined) { pm.environment.set('conversation_id', String(data.id)); }",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Send Chat Message",
+          "description": "## Send Chat Message\n\nSubmits a natural-language question to the AI Assistant and saves the user message and assistant response in the selected conversation.\n\n### Request\n- **Method:** `POST`\n- **Endpoint:** `/api/v1/chat`\n- **Authentication:** Bearer JWT required\n\n### Request Body\n```json\n{\n  \"message\": \"Tampilkan semua task saya yang belum selesai.\",\n  \"conversation_id\": 21\n}\n```\n\n### Successful Response\n- **Status:** `200 OK`\nReturns `answer` and the related `conversation_id`.",
+          "url": "{{base_url}}/api/v1/chat",
+          "method": "POST",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": {
+            "type": "json",
+            "content": "{\n  \"message\": \"Tampilkan semua task saya yang belum selesai.\",\n  \"conversation_id\": {{conversation_id}}\n}"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - OK",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/chat",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"message\": \"Tampilkan semua task saya yang belum selesai.\",\n  \"conversation_id\": {{conversation_id}}\n}"
+                }
+              },
+              "response": {
+                "statusCode": 200,
+                "statusText": "OK",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:20:14 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "76"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"answer\": \"Tidak ada task yang belum selesai saat ini.\",\n  \"conversation_id\": 7\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Send chat message returns HTTP 200', function () { pm.response.to.have.status(200); });\nconst data = pm.response.json();\npm.test('Chat response contains an answer', function () { pm.expect(data.answer).to.be.a('string').and.not.empty; });\npm.test('Chat response contains conversation_id', function () { pm.expect(data.conversation_id).to.be.a('number'); });\nif (data.conversation_id !== undefined) { pm.environment.set('conversation_id', String(data.conversation_id)); }",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Get Conversation Messages",
+          "description": "## Get Conversation Messages\n\nRetrieves the ordered messages stored in a conversation owned by the authenticated user.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/chat/conversations/{conversation_id}/messages`\n- **Authentication:** Bearer JWT required\n\n### Successful Response\n- **Status:** `200 OK`\nReturns an array of user and assistant messages.",
+          "url": "{{base_url}}/api/v1/chat/conversations/{{conversation_id}}/messages",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 200 - OK",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/chat/conversations/{{conversation_id}}/messages",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 200,
+                "statusText": "OK",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:20:42 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "304"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "[\n  {\n    \"id\": 21,\n    \"conversation_id\": 7,\n    \"role\": \"user\",\n    \"content\": \"Tampilkan semua task saya yang belum selesai.\",\n    \"created_at\": \"2027-01-01T13:20:14.922139+07:00\"\n  },\n  {\n    \"id\": 22,\n    \"conversation_id\": 7,\n    \"role\": \"assistant\",\n    \"content\": \"Tidak ada task yang belum selesai saat ini.\",\n    \"created_at\": \"2027-01-01T13:20:14.922139+07:00\"\n  }\n]"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Get conversation messages returns HTTP 200', function () { pm.response.to.have.status(200); });\nconst data = pm.response.json();\npm.test('Messages response is an array', function () { pm.expect(data).to.be.an('array'); });\npm.test('Messages contain only user or assistant roles', function () { data.forEach(function (message) { pm.expect(['user', 'assistant']).to.include(message.role); }); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Delete Conversation",
+          "description": "## Delete Conversation\n\nDeletes a conversation owned by the authenticated user and its associated messages.\n\n### Request\n- **Method:** `DELETE`\n- **Endpoint:** `/api/v1/chat/conversations/{conversation_id}`\n- **Authentication:** Bearer JWT required\n\n### Successful Response\n- **Status:** `204 No Content`\nThe conversation is deleted successfully. The response body is empty.\n\n### Notes\nRun this request last because deletion is permanent. The database relationship cascades the deletion to its messages.",
+          "url": "{{base_url}}/api/v1/chat/conversations/{{conversation_id}}",
+          "method": "DELETE",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 204 - No Content",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/chat/conversations/{{conversation_id}}",
+                "method": "DELETE",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 204,
+                "statusText": "No Content",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:21:13 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "text",
+                  "content": ""
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Delete conversation returns HTTP 204', function () { pm.response.to.have.status(204); });\n// Keep conversation_id to run the following 404 verification request. Clear it manually after verification.",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Verify Deleted Conversation Returns 404",
+          "description": "## Verify Deleted Conversation Returns 404\n\nConfirms that a deleted conversation can no longer be accessed.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/chat/conversations/{conversation_id}/messages`\n- **Authentication:** Bearer JWT required\n\n### Successful Response\n- **Status:** `404 Not Found`\nReturns `{\"detail\": \"Conversation not found.\"}` for a deleted or inaccessible conversation.",
+          "url": "{{base_url}}/api/v1/chat/conversations/{{conversation_id}}/messages",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 404 Not Found - illustrative",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/chat/conversations/{{conversation_id}}/messages",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 404,
+                "statusText": "Not Found",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:21:54 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "36"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"detail\": \"Conversation not found.\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Deleted or inaccessible conversation returns HTTP 404', function () { pm.response.to.have.status(404); });\npm.test('Response indicates conversation not found', function () { pm.expect(pm.response.json().detail).to.eql('Conversation not found.'); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Get Conversations Without Token",
+          "description": "## Get Conversations Without Token\n\nVerifies that conversation history is protected and requires authentication.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/chat/conversations`\n- **Authentication:** No Auth\n\n### Successful Response\n- **Status:** `401 Unauthorized`\nThe backend rejects the request because no valid bearer token is present.",
+          "url": "{{base_url}}/api/v1/chat/conversations",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 401 Unauthorized - illustrative",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/chat/conversations",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 401,
+                "statusText": "Unauthorized",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:22:29 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "www-authenticate",
+                    "value": "Bearer"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "52"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"detail\": \"Invalid or missing authentication token\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Conversation listing without token returns HTTP 401', function () { pm.response.to.have.status(401); });",
+              "language": "text/javascript"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Negative Testing",
+      "description": "Requests expected to fail with authentication, validation, or not-found errors.",
+      "$kind": "collection",
+      "items": [
+        {
+          "name": "Invalid Assignee",
+          "description": "## Invalid Assignee\n\nValidates that a task cannot be created with an assignee ID that does not exist.\n\n### Request\n- **Method:** `POST`\n- **Endpoint:** `/api/v1/tasks/`\n- **Authentication:** Bearer JWT required\n\n### Request Body\n```json\n{\n  \"title\": \"Invalid Assignee Test\",\n  \"description\": \"Assignee ID intentionally does not exist.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-10\",\n  \"assignee_id\": 999999\n}\n```\n\n### Successful Response\n- **Status:** `404 Not Found`\nThe request is rejected as expected.\n\n### Notes\nThis is a negative/validation test and is expected to return an HTTP error status.",
+          "url": "{{base_url}}/api/v1/tasks/",
+          "method": "POST",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": {
+            "type": "json",
+            "content": "{\n  \"title\": \"Invalid Assignee Test\",\n  \"description\": \"Assignee ID intentionally does not exist.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-01\",\n  \"assignee_id\": 999999\n}"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 404 Not Found - illustrative",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/tasks/",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"title\": \"Invalid Assignee Test\",\n  \"description\": \"Assignee ID intentionally does not exist.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-01\",\n  \"assignee_id\": 999999\n}"
+                }
+              },
+              "response": {
+                "statusCode": 404,
+                "statusText": "Not Found",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:23:48 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "31"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"detail\": \"Assignee not found\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Invalid assignee returns HTTP 404', function () { pm.response.to.have.status(404); });\npm.test('Response identifies missing assignee', function () { pm.expect(pm.response.json().detail).to.eql('Assignee not found'); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Empty Title Validation",
+          "description": "## Empty Title Validation\n\nValidates request-body validation when the task title is empty.\n\n### Request\n- **Method:** `POST`\n- **Endpoint:** `/api/v1/tasks/`\n- **Authentication:** Bearer JWT required\n\n### Request Body\n```json\n{\n  \"title\": \"\",\n  \"description\": \"Empty title validation test.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-10\",\n  \"assignee_id\": \"{{assignee_id}}\"\n}\n```\n\n### Successful Response\n- **Status:** `422 Unprocessable Entity`\nThe request is rejected as expected.\n\n### Notes\nThis is a negative/validation test and is expected to return an HTTP error status.",
+          "url": "{{base_url}}/api/v1/tasks/",
+          "method": "POST",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": {
+            "type": "json",
+            "content": "{\n  \"title\": \"\",\n  \"description\": \"Empty title validation test.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-01\",\n  \"assignee_id\": {{assignee_id}}\n}"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 422 Unprocessable Entity - illustrative schema",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/tasks/",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"title\": \"\",\n  \"description\": \"Empty title validation test.\",\n  \"status\": \"todo\",\n  \"deadline\": \"2027-01-01\",\n  \"assignee_id\": {{assignee_id}}\n}"
+                }
+              },
+              "response": {
+                "statusCode": 422,
+                "statusText": "Unprocessable Content",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:24:48 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "137"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"detail\": [\n    {\n      \"type\": \"value_error\",\n      \"loc\": [\n        \"body\",\n        \"title\"\n      ],\n      \"msg\": \"Value error, Task title cannot be empty.\",\n      \"input\": \"\",\n      \"ctx\": {\n        \"error\": {}\n      }\n    }\n  ]\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Empty title returns HTTP 422', function () { pm.response.to.have.status(422); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Invalid Status Validation",
+          "description": "## Invalid Status Validation\n\nValidates that only supported task status values are accepted.\n\n### Request\n- **Method:** `POST`\n- **Endpoint:** `/api/v1/tasks/`\n- **Authentication:** Bearer JWT required\n\n### Request Body\n```json\n{\n  \"title\": \"Invalid Status Test\",\n  \"description\": \"Invalid task status validation test.\",\n  \"status\": \"pending\",\n  \"deadline\": \"2027-01-10\",\n  \"assignee_id\": \"{{assignee_id}}\"\n}\n```\n\n### Successful Response\n- **Status:** `422 Unprocessable Entity`\nThe request is rejected as expected.\n\n### Notes\nThis is a negative/validation test and is expected to return an HTTP error status.",
+          "url": "{{base_url}}/api/v1/tasks/",
+          "method": "POST",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": {
+            "type": "json",
+            "content": "{\n  \"title\": \"Invalid Status Test\",\n  \"description\": \"Invalid task status validation test.\",\n  \"status\": \"pending\",\n  \"deadline\": \"2027-01-01\",\n  \"assignee_id\": {{assignee_id}}\n}"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 422 Unprocessable Entity - illustrative schema",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/tasks/",
+                "method": "POST",
+                "headers": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"title\": \"Invalid Status Test\",\n  \"description\": \"Invalid task status validation test.\",\n  \"status\": \"pending\",\n  \"deadline\": \"2027-01-01\",\n  \"assignee_id\": {{assignee_id}}\n}"
+                }
+              },
+              "response": {
+                "statusCode": 422,
+                "statusText": "Unprocessable Content",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:25:24 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "179"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"detail\": [\n    {\n      \"type\": \"enum\",\n      \"loc\": [\n        \"body\",\n        \"status\"\n      ],\n      \"msg\": \"Input should be 'todo', 'in_progress' or 'done'\",\n      \"input\": \"pending\",\n      \"ctx\": {\n        \"expected\": \"'todo', 'in_progress' or 'done'\"\n      }\n    }\n  ]\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Invalid status returns HTTP 422', function () { pm.response.to.have.status(422); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Get Current User Without Token",
+          "description": "## Get Current User Without Token\n\nVerifies that the protected current-user endpoint rejects requests without a bearer token.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/auth/me`\n- **Authentication:** No Auth\n\n### Successful Response\n- **Status:** `401 Unauthorized`\nThe request is rejected as expected.\n\n### Notes\nThis is a negative/validation test and is expected to return an HTTP error status.",
+          "url": "{{base_url}}/api/v1/auth/me",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 401 Unauthorized - illustrative",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/auth/me",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 401,
+                "statusText": "Unauthorized",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:31:35 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "www-authenticate",
+                    "value": "Bearer"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "52"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"detail\": \"Invalid or missing authentication token\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Request without token returns HTTP 401', function () { pm.response.to.have.status(401); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Get Users Without Token",
+          "description": "## Get Users Without Token\n\nVerifies that the users endpoint rejects requests without a bearer token.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/users/`\n- **Authentication:** No Auth\n\n### Successful Response\n- **Status:** `401 Unauthorized`\nThe request is rejected as expected.\n\n### Notes\nThis is a negative/validation test and is expected to return an HTTP error status.",
+          "url": "{{base_url}}/api/v1/users/",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "auth": {
+            "type": "noauth"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 401 Unauthorized - illustrative",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/users/",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 401,
+                "statusText": "Unauthorized",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:32:17 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "www-authenticate",
+                    "value": "Bearer"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "52"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"detail\": \"Invalid or missing authentication token\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Users request without token returns HTTP 401', function () { pm.response.to.have.status(401); });",
+              "language": "text/javascript"
+            }
+          ]
+        },
+        {
+          "name": "Get Tasks With Invalid Token",
+          "description": "## Get Tasks With Invalid Token\n\nVerifies that the task endpoint rejects an invalid bearer token.\n\n### Request\n- **Method:** `GET`\n- **Endpoint:** `/api/v1/tasks/`\n- **Authentication:** Invalid Bearer Token\n\n### Successful Response\n- **Status:** `401 Unauthorized`\nThe request is rejected as expected.\n\n### Notes\nThis is a negative/validation test and is expected to return an HTTP error status.",
+          "url": "{{base_url}}/api/v1/tasks/",
+          "method": "GET",
+          "headers": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "auth": {
+            "credentials": [
+              {
+                "key": "token",
+                "value": "{{auth_secret_0gy4}}"
+              }
+            ],
+            "type": "bearer"
+          },
+          "$kind": "http-request",
+          "examples": [
+            {
+              "name": "Example 401 Unauthorized - illustrative",
+              "$kind": "http-example",
+              "request": {
+                "url": "{{base_url}}/api/v1/tasks/",
+                "method": "GET",
+                "headers": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ]
+              },
+              "response": {
+                "statusCode": 401,
+                "statusText": "Unauthorized",
+                "headers": [
+                  {
+                    "key": "date",
+                    "value": "Fri, 01 Jan 2027 06:32:54 GMT"
+                  },
+                  {
+                    "key": "server",
+                    "value": "uvicorn"
+                  },
+                  {
+                    "key": "www-authenticate",
+                    "value": "Bearer"
+                  },
+                  {
+                    "key": "content-length",
+                    "value": "52"
+                  },
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "vary",
+                    "value": "Origin"
+                  }
+                ],
+                "body": {
+                  "type": "json",
+                  "content": "{\n  \"detail\": \"Invalid or missing authentication token\"\n}"
+                }
+              }
+            }
+          ],
+          "scripts": [
+            {
+              "type": "afterResponse",
+              "code": "pm.test('Invalid token returns HTTP 401', function () { pm.response.to.have.status(401); });",
+              "language": "text/javascript"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

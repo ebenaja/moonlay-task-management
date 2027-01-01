@@ -1,0 +1,3 @@
+$kind: collection
+description: Authenticated task operations. Run Create before ID-based read/update/delete requests.
+order: 4000

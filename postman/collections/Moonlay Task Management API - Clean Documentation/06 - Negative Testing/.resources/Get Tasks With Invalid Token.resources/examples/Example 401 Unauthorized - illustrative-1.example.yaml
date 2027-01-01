@@ -1,0 +1,24 @@
+$kind: http-example
+name: Example 401 Unauthorized - illustrative
+request:
+  url: "{{base_url}}/api/v1/tasks/"
+  method: GET
+  headers:
+    Accept: application/json
+response:
+  statusCode: 401
+  statusText: Unauthorized
+  headers:
+    date: Fri, 01 Jan 2027 06:32:54 GMT
+    server: uvicorn
+    www-authenticate: Bearer
+    content-length: "52"
+    content-type: application/json
+    vary: Origin
+  body:
+    type: json
+    content: |-
+      {
+        "detail": "Invalid or missing authentication token"
+      }
+order: 2000

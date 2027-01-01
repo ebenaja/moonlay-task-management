@@ -1,0 +1,75 @@
+$kind: http-request
+description: >-
+  ## Login
+
+
+  Authenticates a registered user using an email address and password, then
+  returns a bearer access token.
+
+
+  ### Request
+
+  - **Method:** `POST`
+
+  - **Endpoint:** `/api/v1/auth/login`
+
+  - **Authentication:** Not required
+
+
+  ### Request Body
+
+  ```json
+
+  {
+    "email": "{{user_email}}",
+    "password": "{{user_password}}"
+  }
+
+  ```
+
+
+  ### Successful Response
+
+  - **Status:** `200 OK`
+
+  Returns `access_token`, `token_type`, and `expires_in`. The saved example
+  redacts the token.
+
+
+  ### Notes
+
+  Run this request first. Its test script stores the returned access token in
+  the selected Postman environment for later protected requests.
+url: "{{base_url}}/api/v1/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{user_email}}",
+      "password": "{{user_password}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Login returns HTTP 200', function () {
+      pm.response.to.have.status(200); });
+
+      const data = pm.response.json();
+
+      pm.test('Response contains a bearer access token', function () {
+      pm.expect(data).to.have.property('access_token');
+      pm.expect(data.token_type).to.eql('bearer'); });
+
+      if (data.access_token) { pm.environment.set('access_token',
+      data.access_token); }
+
+      pm.test('Token expiry is returned', function () {
+      pm.expect(data.expires_in).to.be.a('number'); });
+    language: text/javascript
+examples: .resources/Login - Save JWT Token.resources/examples
+order: 1000

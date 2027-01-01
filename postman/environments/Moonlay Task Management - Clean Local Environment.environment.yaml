@@ -1,0 +1,17 @@
+
+name: Moonlay Task Management - Clean Local Environment
+values:
+  - key: base_url
+    value: 'http://127.0.0.1:8001'
+  - key: user_email
+    value: ''
+  - key: user_password
+    value: ''
+  - key: access_token
+    value: ''
+  - key: task_id
+    value: ''
+  - key: assignee_id
+    value: '1'
+  - key: conversation_id
+    value: ''

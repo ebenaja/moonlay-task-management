@@ -1,0 +1,71 @@
+$kind: http-request
+description: >-
+  ## Update Task (PUT)
+
+
+  Updates the task details for a task owned by the authenticated user.
+
+
+  ### Request
+
+  - **Method:** `PUT`
+
+  - **Endpoint:** `/api/v1/tasks/{task_id}`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Request Body
+
+  ```json
+
+  {
+    "title": "Postman Task Management Test - Updated",
+    "description": "Task updated through the Postman collection.",
+    "status": "in_progress",
+    "deadline": "2027-01-12",
+    "assignee_id": 1
+  }
+
+  ```
+
+
+  ### Successful Response
+
+  - **Status:** `200 OK`
+
+  Returns the updated task details.
+
+
+  ### Notes
+
+  The owner remains the authenticated user. Changing `assignee_id` does not
+  transfer ownership.
+url: "{{base_url}}/api/v1/tasks/{{task_id}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Postman Task Management Test - Updated",
+      "description": "Task updated through the Postman collection.",
+      "status": "in_progress",
+      "deadline": "2027-01-02",
+      "assignee_id": {{assignee_id}}
+    }
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Update task returns HTTP 200', function () {
+      pm.response.to.have.status(200); });
+
+      const data = pm.response.json();
+
+      pm.test('Task title and status were updated', function () {
+      pm.expect(data.title).to.eql('Postman Task Management Test - Updated');
+      pm.expect(data.status).to.eql('in_progress'); });
+    language: text/javascript
+examples: .resources/Update Task (PUT).resources/examples
+order: 4000

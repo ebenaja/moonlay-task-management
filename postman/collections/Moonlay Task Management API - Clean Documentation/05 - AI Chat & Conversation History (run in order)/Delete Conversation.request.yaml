@@ -1,0 +1,44 @@
+$kind: http-request
+description: >-
+  ## Delete Conversation
+
+
+  Deletes a conversation owned by the authenticated user and its associated
+  messages.
+
+
+  ### Request
+
+  - **Method:** `DELETE`
+
+  - **Endpoint:** `/api/v1/chat/conversations/{conversation_id}`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Successful Response
+
+  - **Status:** `204 No Content`
+
+  The conversation is deleted successfully. The response body is empty.
+
+
+  ### Notes
+
+  Run this request last because deletion is permanent. The database relationship
+  cascades the deletion to its messages.
+url: "{{base_url}}/api/v1/chat/conversations/{{conversation_id}}"
+method: DELETE
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Delete conversation returns HTTP 204', function () {
+      pm.response.to.have.status(204); });
+
+      // Keep conversation_id to run the following 404 verification request.
+      Clear it manually after verification.
+    language: text/javascript
+examples: .resources/Delete Conversation.resources/examples
+order: 5000

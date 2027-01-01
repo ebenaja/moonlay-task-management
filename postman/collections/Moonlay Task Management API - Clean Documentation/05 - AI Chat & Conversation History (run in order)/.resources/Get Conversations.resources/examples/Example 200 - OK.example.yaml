@@ -1,0 +1,45 @@
+$kind: http-example
+request:
+  url: "{{base_url}}/api/v1/chat/conversations"
+  method: GET
+  headers:
+    Accept: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    date: Fri, 01 Jan 2027 06:19:08 GMT
+    server: uvicorn
+    content-length: "619"
+    content-type: application/json
+    vary: Origin
+  body:
+    type: json
+    content: |-
+      [
+        {
+          "id": 6,
+          "title": "Percakapan baru",
+          "created_at": "2026-12-31T23:45:07.166152+07:00",
+          "updated_at": "2026-12-31T23:45:07.166152+07:00"
+        },
+        {
+          "id": 4,
+          "title": "Tampilkan semua task saya yang belum selesai.",
+          "created_at": "2026-12-31T22:19:11.666300+07:00",
+          "updated_at": "2026-12-31T22:22:37.458671+07:00"
+        },
+        {
+          "id": 2,
+          "title": "Ini adalah pengujian penyimpanan riwayat Account A. Apakah pesan ini tersimpan?",
+          "created_at": "2026-12-31T16:33:18.174705+07:00",
+          "updated_at": "2026-12-31T16:41:20.484159+07:00"
+        },
+        {
+          "id": 1,
+          "title": "Percakapan baru",
+          "created_at": "2026-12-31T16:33:15.617663+07:00",
+          "updated_at": "2026-12-31T16:33:15.617663+07:00"
+        }
+      ]
+order: 2000

@@ -1,0 +1,43 @@
+$kind: http-request
+description: >-
+  ## Get Tasks With Invalid Token
+
+
+  Verifies that the task endpoint rejects an invalid bearer token.
+
+
+  ### Request
+
+  - **Method:** `GET`
+
+  - **Endpoint:** `/api/v1/tasks/`
+
+  - **Authentication:** Invalid Bearer Token
+
+
+  ### Successful Response
+
+  - **Status:** `401 Unauthorized`
+
+  The request is rejected as expected.
+
+
+  ### Notes
+
+  This is a negative/validation test and is expected to return an HTTP error
+  status.
+url: "{{base_url}}/api/v1/tasks/"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{auth_secret_0gy4}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('Invalid token returns HTTP 401', function () {
+      pm.response.to.have.status(401); });
+    language: text/javascript
+examples: .resources/Get Tasks With Invalid Token.resources/examples
+order: 6000

@@ -1,0 +1,38 @@
+$kind: http-request
+description: >-
+  ## Get All Tasks
+
+
+  Returns tasks owned by the currently authenticated user. Tasks assigned to
+  another user are still visible only to their owner.
+
+
+  ### Request
+
+  - **Method:** `GET`
+
+  - **Endpoint:** `/api/v1/tasks/`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Successful Response
+
+  - **Status:** `200 OK`
+
+  Returns an array of tasks belonging to the authenticated owner.
+url: "{{base_url}}/api/v1/tasks/"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Get all tasks returns HTTP 200', function () {
+      pm.response.to.have.status(200); });
+
+      pm.test('Tasks response is an array', function () {
+      pm.expect(pm.response.json()).to.be.an('array'); });
+    language: text/javascript
+examples: .resources/Get All Tasks.resources/examples
+order: 2000

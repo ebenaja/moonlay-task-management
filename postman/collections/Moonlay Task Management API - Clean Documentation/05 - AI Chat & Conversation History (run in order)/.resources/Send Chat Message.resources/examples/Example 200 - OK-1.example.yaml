@@ -1,0 +1,31 @@
+$kind: http-example
+name: Example 200 - OK
+request:
+  url: "{{base_url}}/api/v1/chat"
+  method: POST
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "message": "Tampilkan semua task saya yang belum selesai.",
+        "conversation_id": {{conversation_id}}
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    date: Fri, 01 Jan 2027 06:20:14 GMT
+    server: uvicorn
+    content-length: "76"
+    content-type: application/json
+    vary: Origin
+  body:
+    type: json
+    content: |-
+      {
+        "answer": "Tidak ada task yang belum selesai saat ini.",
+        "conversation_id": 7
+      }
+order: 2000

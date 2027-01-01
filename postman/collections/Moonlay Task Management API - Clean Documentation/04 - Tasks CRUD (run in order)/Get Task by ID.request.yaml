@@ -1,0 +1,40 @@
+$kind: http-request
+description: >-
+  ## Get Task by ID
+
+
+  Returns one task by its ID if the authenticated user owns that task.
+
+
+  ### Request
+
+  - **Method:** `GET`
+
+  - **Endpoint:** `/api/v1/tasks/{task_id}`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Successful Response
+
+  - **Status:** `200 OK`
+
+  Returns the matching task.
+
+
+  ### Notes
+
+  The `task_id` path variable is populated automatically by the Create Task
+  request.
+url: "{{base_url}}/api/v1/tasks/{{task_id}}"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Get task by ID returns HTTP 200', function () { pm.response.to.have.status(200); });
+      pm.test('Returned task ID matches saved task_id', function () { pm.expect(String(pm.response.json().id)).to.eql(pm.environment.get('task_id')); });
+    language: text/javascript
+examples: .resources/Get Task by ID.resources/examples
+order: 3000

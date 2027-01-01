@@ -1,0 +1,39 @@
+$kind: http-request
+description: >-
+  ## Delete Task
+
+
+  Permanently deletes a task owned by the authenticated user.
+
+
+  ### Request
+
+  - **Method:** `DELETE`
+
+  - **Endpoint:** `/api/v1/tasks/{task_id}`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Successful Response
+
+  - **Status:** `204 No Content`
+
+  The task is deleted successfully. The response body is empty.
+
+
+  ### Notes
+
+  Run this request after the read and update operations. It deletes the test
+  task created by this collection.
+url: "{{base_url}}/api/v1/tasks/{{task_id}}"
+method: DELETE
+headers:
+  Accept: "*/*"
+scripts:
+  - type: afterResponse
+    code: pm.test('Delete task returns HTTP 204', function () {
+      pm.response.to.have.status(204); });
+    language: text/javascript
+examples: .resources/Delete Task.resources/examples
+order: 6000

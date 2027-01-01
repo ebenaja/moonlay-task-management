@@ -1,0 +1,34 @@
+$kind: http-request
+description: |-
+  ## Get Current User
+
+  Returns the profile of the user authenticated by the bearer token.
+
+  ### Request
+  - **Method:** `GET`
+  - **Endpoint:** `/api/v1/auth/me`
+  - **Authentication:** Bearer JWT required
+
+  ### Successful Response
+  - **Status:** `200 OK`
+  Returns the authenticated user public profile: `id`, `full_name`, and `email`.
+url: "{{base_url}}/api/v1/auth/me"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Get current user returns HTTP 200', function () {
+      pm.response.to.have.status(200); });
+
+      const data = pm.response.json();
+
+      pm.test('User response contains public fields only', function () {
+      pm.expect(data).to.have.property('id');
+      pm.expect(data).to.have.property('full_name');
+      pm.expect(data).to.have.property('email');
+      pm.expect(data).not.to.have.property('password_hash'); });
+    language: text/javascript
+examples: .resources/Get Current User.resources/examples
+order: 2000

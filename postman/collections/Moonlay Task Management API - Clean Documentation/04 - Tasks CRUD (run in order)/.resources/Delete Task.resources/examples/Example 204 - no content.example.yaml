@@ -1,0 +1,17 @@
+$kind: http-example
+request:
+  url: "{{base_url}}/api/v1/tasks/{{task_id}}"
+  method: DELETE
+  headers:
+    Accept: "*/*"
+response:
+  statusCode: 204
+  statusText: No Content
+  headers:
+    date: Fri, 01 Jan 2027 06:17:20 GMT
+    server: uvicorn
+    vary: Origin
+  body:
+    type: text
+    content: ""
+order: 2000

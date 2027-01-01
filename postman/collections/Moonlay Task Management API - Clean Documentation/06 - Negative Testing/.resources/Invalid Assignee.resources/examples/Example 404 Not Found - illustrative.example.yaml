@@ -1,0 +1,32 @@
+$kind: http-example
+request:
+  url: "{{base_url}}/api/v1/tasks/"
+  method: POST
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "title": "Invalid Assignee Test",
+        "description": "Assignee ID intentionally does not exist.",
+        "status": "todo",
+        "deadline": "2027-01-01",
+        "assignee_id": 999999
+      }
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    date: Fri, 01 Jan 2027 06:23:48 GMT
+    server: uvicorn
+    content-length: "31"
+    content-type: application/json
+    vary: Origin
+  body:
+    type: json
+    content: |-
+      {
+        "detail": "Assignee not found"
+      }
+order: 2000

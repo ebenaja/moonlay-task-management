@@ -1,0 +1,65 @@
+$kind: http-request
+description: >-
+  ## Send Chat Message
+
+
+  Submits a natural-language question to the AI Assistant and saves the user
+  message and assistant response in the selected conversation.
+
+
+  ### Request
+
+  - **Method:** `POST`
+
+  - **Endpoint:** `/api/v1/chat`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Request Body
+
+  ```json
+
+  {
+    "message": "Tampilkan semua task saya yang belum selesai.",
+    "conversation_id": 21
+  }
+
+  ```
+
+
+  ### Successful Response
+
+  - **Status:** `200 OK`
+
+  Returns `answer` and the related `conversation_id`.
+url: "{{base_url}}/api/v1/chat"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Tampilkan semua task saya yang belum selesai.",
+      "conversation_id": {{conversation_id}}
+    }
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Send chat message returns HTTP 200', function () {
+      pm.response.to.have.status(200); });
+
+      const data = pm.response.json();
+
+      pm.test('Chat response contains an answer', function () {
+      pm.expect(data.answer).to.be.a('string').and.not.empty; });
+
+      pm.test('Chat response contains conversation_id', function () {
+      pm.expect(data.conversation_id).to.be.a('number'); });
+
+      if (data.conversation_id !== undefined) {
+      pm.environment.set('conversation_id', String(data.conversation_id)); }
+    language: text/javascript
+examples: .resources/Send Chat Message.resources/examples
+order: 3000

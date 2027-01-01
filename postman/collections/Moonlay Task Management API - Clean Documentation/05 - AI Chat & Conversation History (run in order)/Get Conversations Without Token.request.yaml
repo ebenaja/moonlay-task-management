@@ -1,0 +1,27 @@
+$kind: http-request
+description: |-
+  ## Get Conversations Without Token
+
+  Verifies that conversation history is protected and requires authentication.
+
+  ### Request
+  - **Method:** `GET`
+  - **Endpoint:** `/api/v1/chat/conversations`
+  - **Authentication:** No Auth
+
+  ### Successful Response
+  - **Status:** `401 Unauthorized`
+  The backend rejects the request because no valid bearer token is present.
+url: "{{base_url}}/api/v1/chat/conversations"
+method: GET
+headers:
+  Accept: application/json
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: pm.test('Conversation listing without token returns HTTP 401', function ()
+      { pm.response.to.have.status(401); });
+    language: text/javascript
+examples: .resources/Get Conversations Without Token.resources/examples
+order: 7000

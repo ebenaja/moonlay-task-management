@@ -1,0 +1,35 @@
+$kind: http-request
+description: |-
+  ## Get Users
+
+  Returns registered users that can be selected as task assignees.
+
+  ### Request
+  - **Method:** `GET`
+  - **Endpoint:** `/api/v1/users/`
+  - **Authentication:** Bearer JWT required
+
+  ### Successful Response
+  - **Status:** `200 OK`
+  Returns an array of user objects. Password hashes are not included.
+url: "{{base_url}}/api/v1/users/"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Get users returns HTTP 200', function () {
+      pm.response.to.have.status(200); });
+
+      const data = pm.response.json();
+
+      pm.test('Users response is an array', function () {
+      pm.expect(data).to.be.an('array'); });
+
+      pm.test('User objects do not expose password hashes', function () {
+      data.forEach(function (user) {
+      pm.expect(user).not.to.have.property('password_hash'); }); });
+    language: text/javascript
+examples: .resources/Get Users - Assignee Options.resources/examples
+order: 1000

@@ -1,0 +1,49 @@
+$kind: http-request
+description: >-
+  ## Create Conversation
+
+
+  Creates an empty conversation for the authenticated user. No request body is
+  required.
+
+
+  ### Request
+
+  - **Method:** `POST`
+
+  - **Endpoint:** `/api/v1/chat/conversations`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Successful Response
+
+  - **Status:** `201 Created`
+
+  Returns the new conversation ID, owner user ID, title, and timestamps.
+
+
+  ### Notes
+
+  The test script stores the generated ID in the `conversation_id` environment
+  variable.
+url: "{{base_url}}/api/v1/chat/conversations"
+method: POST
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Create conversation returns HTTP 201', function () {
+      pm.response.to.have.status(201); });
+
+      const data = pm.response.json();
+
+      pm.test('Created conversation has an ID', function () {
+      pm.expect(data.id).to.be.a('number'); });
+
+      if (data.id !== undefined) { pm.environment.set('conversation_id',
+      String(data.id)); }
+    language: text/javascript
+examples: .resources/Create Conversation.resources/examples
+order: 2000

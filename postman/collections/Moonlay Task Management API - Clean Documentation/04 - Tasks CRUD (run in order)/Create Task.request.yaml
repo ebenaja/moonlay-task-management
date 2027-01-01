@@ -1,0 +1,80 @@
+$kind: http-request
+description: >-
+  ## Create Task
+
+
+  Creates a task owned by the authenticated user. The owner is derived from the
+  JWT; the request body only selects the assignee.
+
+
+  ### Request
+
+  - **Method:** `POST`
+
+  - **Endpoint:** `/api/v1/tasks/`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Request Body
+
+  ```json
+
+  {
+    "title": "Postman Task Management Test",
+    "description": "Task created through the Postman collection.",
+    "status": "todo",
+    "deadline": "2027-01-10",
+    "assignee_id": 1
+  }
+
+  ```
+
+
+  ### Successful Response
+
+  - **Status:** `201 Created`
+
+  Returns the newly created task, including its generated `id`, task fields,
+  `assignee_id`, and timestamps.
+
+
+  ### Notes
+
+  The test script stores the returned task ID in the `task_id` environment
+  variable for subsequent CRUD requests. Do not send `owner_id` in the request
+  body.
+url: "{{base_url}}/api/v1/tasks/"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Postman Task Management Test",
+      "description": "Task created through the Postman collection.",
+      "status": "todo",
+      "deadline": "2027-01-01",
+      "assignee_id": {{assignee_id}}
+    }
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Create task returns HTTP 201', function () {
+      pm.response.to.have.status(201); });
+
+      const data = pm.response.json();
+
+      pm.test('Created task has an ID', function () {
+      pm.expect(data.id).to.be.a('number'); });
+
+      if (data.id !== undefined) { pm.environment.set('task_id',
+      String(data.id)); }
+
+      pm.test('Created task values match request', function () {
+      pm.expect(data.title).to.eql('Postman Task Management Test');
+      pm.expect(data.status).to.eql('todo'); });
+    language: text/javascript
+examples: .resources/Create Task.resources/examples
+order: 1000

@@ -1,0 +1,3 @@
+$kind: collection
+description: Authenticated AI chat and conversation persistence endpoints. Run Create Conversation before Send Chat Message.
+order: 5000

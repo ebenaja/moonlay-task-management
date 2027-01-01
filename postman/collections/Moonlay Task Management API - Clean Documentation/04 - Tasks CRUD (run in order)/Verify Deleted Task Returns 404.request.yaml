@@ -1,0 +1,29 @@
+$kind: http-request
+description: |-
+  ## Verify Deleted Task Returns 404
+
+  Confirms that the task cannot be retrieved after deletion.
+
+  ### Request
+  - **Method:** `GET`
+  - **Endpoint:** `/api/v1/tasks/{task_id}`
+  - **Authentication:** Bearer JWT required
+
+  ### Successful Response
+  - **Status:** `404 Not Found`
+  Returns `{"detail": "Task not found"}` after the task has been deleted.
+url: "{{base_url}}/api/v1/tasks/{{task_id}}"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Deleted task lookup returns HTTP 404', function () {
+      pm.response.to.have.status(404); });
+
+      pm.test('Response explains task was not found', function () {
+      pm.expect(pm.response.json().detail).to.eql('Task not found'); });
+    language: text/javascript
+examples: .resources/Verify Deleted Task Returns 404.resources/examples
+order: 7000

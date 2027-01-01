@@ -1,0 +1,45 @@
+$kind: http-example
+request:
+  url: "{{base_url}}/api/v1/tasks/"
+  method: POST
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "title": "",
+        "description": "Empty title validation test.",
+        "status": "todo",
+        "deadline": "2027-01-01",
+        "assignee_id": {{assignee_id}}
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Content
+  headers:
+    date: Fri, 01 Jan 2027 06:24:48 GMT
+    server: uvicorn
+    content-length: "137"
+    content-type: application/json
+    vary: Origin
+  body:
+    type: json
+    content: |-
+      {
+        "detail": [
+          {
+            "type": "value_error",
+            "loc": [
+              "body",
+              "title"
+            ],
+            "msg": "Value error, Task title cannot be empty.",
+            "input": "",
+            "ctx": {
+              "error": {}
+            }
+          }
+        ]
+      }
+order: 1000

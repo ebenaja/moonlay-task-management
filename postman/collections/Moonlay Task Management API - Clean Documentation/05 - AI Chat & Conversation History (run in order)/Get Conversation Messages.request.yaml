@@ -1,0 +1,44 @@
+$kind: http-request
+description: >-
+  ## Get Conversation Messages
+
+
+  Retrieves the ordered messages stored in a conversation owned by the
+  authenticated user.
+
+
+  ### Request
+
+  - **Method:** `GET`
+
+  - **Endpoint:** `/api/v1/chat/conversations/{conversation_id}/messages`
+
+  - **Authentication:** Bearer JWT required
+
+
+  ### Successful Response
+
+  - **Status:** `200 OK`
+
+  Returns an array of user and assistant messages.
+url: "{{base_url}}/api/v1/chat/conversations/{{conversation_id}}/messages"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: >-
+      pm.test('Get conversation messages returns HTTP 200', function () {
+      pm.response.to.have.status(200); });
+
+      const data = pm.response.json();
+
+      pm.test('Messages response is an array', function () {
+      pm.expect(data).to.be.an('array'); });
+
+      pm.test('Messages contain only user or assistant roles', function () {
+      data.forEach(function (message) { pm.expect(['user',
+      'assistant']).to.include(message.role); }); });
+    language: text/javascript
+examples: .resources/Get Conversation Messages.resources/examples
+order: 4000
